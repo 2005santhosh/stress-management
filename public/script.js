@@ -25,6 +25,19 @@ const gameZoneBtn = document.getElementById('game-zone-btn');
 const clearChatBtn = document.getElementById('clear-chat-btn');
 const modeToggle = document.getElementById('mode-toggle');
 
+// Mobile Navigation
+const mobileCalmBtn = document.getElementById('mobile-calm-btn');
+const mobileGameBtn = document.getElementById('mobile-game-btn');
+const mobileTipsBtn = document.getElementById('mobile-tips-btn');
+const mobileRemediesBtn = document.getElementById('mobile-remedies-btn');
+
+// Mobile Modals
+const tipsModal = document.getElementById('tips-modal');
+const remediesModal = document.getElementById('remedies-modal');
+const tipsModalClose = document.getElementById('tips-modal-close');
+const remediesModalClose = document.getElementById('remedies-modal-close');
+const mobileTipsList = document.getElementById('mobile-tips-list');
+
 // State
 let voiceOutput = true;
 let chatHistory = JSON.parse(sessionStorage.getItem('chatHistory') || '[]');
@@ -88,37 +101,37 @@ emojiPicker.addEventListener('emoji-click', e => {
 const inspirationalStories = [
   {
     title: "Kindness",
-    image: "https://thumbs.dreamstime.com/b/d-illustration-beautifully-depicts-kindness-as-essential-element-nurtures-goodwill-akin-to-how-water-helps-flowers-395546926.jpg",
+    image: "https://images.unsplash.com/photo-1543286986-7423-4d1f-bf9f-7e65-947f-c5e777628ae5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "Every small act of kindness matters. You can make a difference in someone's life today.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
   },
   {
     title: "Positivity",
-    image: "https://1to1help.net/wp-content/uploads/2023/11/Think-Positive-1024x1024.webp",
+    image: "https://images.unsplash.com/photo-1506905925346-5672?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "The one you feed is the one that grows. Choose positivity and kindness every day.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
   },
   {
     title: "Growth",
-    image: "https://media.istockphoto.com/id/2000496012/vector/businessman-standing-in-front-of-the-maze-shows-the-problems-faced-by-businesses-that-must.jpg?s=612x612&w=0&k=20&c=hs5Rbr1-aC1LlfNCjNa6o9eQk9WPRRCdF2n52z2ndr0=",
+    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "Growth takes time. Keep nurturing yourself, even when you don't see immediate results.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
   },
   {
     title: "Beauty",
-    image: "https://elegantlivingeveryday.com/wp-content/uploads/2023/03/inner-beauty-of-a-woman.jpg",
+    image: "https://images.unsplash.com/photo-1522252234503-e356532cafd5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "Your imperfections can create unexpected beauty. Embrace who you are.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
   },
   {
     title: "Strength",
-    image: "https://media.istockphoto.com/id/1363798150/photo/blue-human-brain-lifting-weight.jpg?s=612x612&w=0&k=20&c=RTiweh8HdiTdLJJkbx9_FuzIJKH9el5SfoFOV1Vh0Kg=",
+    image: "https://images.unsplash.com/photo-1571019613454-1cb2f9b2c6b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "Challenges strengthen us. Without struggle, we might not develop our full potential.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
   },
   {
     title: "Progress",
-    image: "https://img.theweek.in/content/dam/week/education/images/2020/11/9/Career-Progress.jpg",
+    image: "https://images.unsplash.com/photo-1559563746-3b99ab0386d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
     text: "The journey is as important as the destination. Every step forward is progress.",
     musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"
   }
@@ -958,20 +971,20 @@ function startMemeGallery() {
 
   const memes = [
     {
-      image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0bdaENEoerY3SHl7lJJlDQFQqBGop707FYg&s",
-      
+      image: "https://i.imgflip.com/1b6cx.jpg",
+      text: "When you finally understand that meme"
     },
     {
-      image: "https://www.shutterstock.com/image-illustration/funny-cartoon-illustration-featuring-confident-260nw-2595220971.jpg",
-      
+      image: "https://i.imgflip.com/30b1gx.jpg",
+      text: "Me pretending to understand this complex equation"
     },
     {
-      image: "https://www.ohyaaro.com/wp-content/uploads/2021/02/MemesLover_c0a81ce_1613128525543_sc_atrbtd.jpg",
-     
+      image: "https://i.imgflip.com/261h8n.jpg",
+      text: "That moment when you realize it's only Monday"
     },
     {
-      image: "https://i.pinimg.com/236x/ff/61/2e/ff612ee0d6d48af547cb8e197629b76e.jpg",
-      
+      image: "https://i.imgflip.com/345v97.jpg",
+      text: "When you see your friend after 10 years"
     }
   ];
 
@@ -994,7 +1007,7 @@ function startMemeGallery() {
       const refreshResponses = [
         "New meme incoming! Hope this one cracks you up 😂",
         "Fresh meme alert! Your daily dose of laughter 😄",
-        "Here’s another one just for you! Keep smiling bestie 💙"
+        "Here's another one just for you! Keep smiling bestie 💙"
       ];
       const randomResponse = refreshResponses[Math.floor(Math.random() * refreshResponses.length)];
       addMessage(randomResponse, 'bot');
@@ -1132,10 +1145,66 @@ sendBtn.addEventListener('click', () => {
   if (msg) {
     sendMessage(msg);
     userInput.value = '';
+    // Focus back to input on mobile
+    if (window.innerWidth <= 767) {
+      userInput.focus();
+    }
   }
 });
+
 userInput.addEventListener('keypress', e => {
-  if (e.key === 'Enter') sendBtn.click();
+  if (e.key === 'Enter') {
+    e.preventDefault(); // Prevent form submission on mobile
+    sendBtn.click();
+  }
+});
+
+// Mobile Navigation Event Listeners
+mobileCalmBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  calmNowBtn.click();
+});
+
+mobileGameBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  gameZoneBtn.click();
+});
+
+mobileTipsBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  tipsModal.classList.add('show');
+  // Copy tips from sidebar to mobile modal
+  mobileTipsList.innerHTML = '';
+  const sidebarTips = document.querySelectorAll('#tips-list li');
+  sidebarTips.forEach(tip => {
+    const li = document.createElement('li');
+    li.textContent = tip.textContent;
+    mobileTipsList.appendChild(li);
+  });
+});
+
+mobileRemediesBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  remediesModal.classList.add('show');
+});
+
+// Close Mobile Modals
+tipsModalClose.addEventListener('click', () => {
+  tipsModal.classList.remove('show');
+});
+
+remediesModalClose.addEventListener('click', () => {
+  remediesModal.classList.remove('show');
+});
+
+// Close modals when clicking outside
+window.addEventListener('click', (e) => {
+  if (e.target === tipsModal) {
+    tipsModal.classList.remove('show');
+  }
+  if (e.target === remediesModal) {
+    remediesModal.classList.remove('show');
+  }
 });
 
 // Welcome

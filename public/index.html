@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chatbot</title>
+  <title>Stress Management Chatbot</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.css">
@@ -26,11 +26,32 @@
       </div>
     </header>
 
+    <!-- Mobile Navigation Bar -->
+    <nav class="mobile-nav">
+      <div class="mobile-nav-items">
+        <a href="#" id="mobile-calm-btn" class="mobile-nav-item">
+          <i class="fas fa-wind"></i>
+          <span>Calm Now</span>
+        </a>
+        <a href="#" id="mobile-game-btn" class="mobile-nav-item">
+          <i class="fas fa-gamepad"></i>
+          <span>Game Zone</span>
+        </a>
+        <a href="#" id="mobile-tips-btn" class="mobile-nav-item">
+          <i class="fas fa-lightbulb"></i>
+          <span>Suggestions</span>
+        </a>
+        <a href="#" id="mobile-remedies-btn" class="mobile-nav-item">
+          <i class="fas fa-spa"></i>
+          <span>Remedies</span>
+        </a>
+      </div>
+    </nav>
+
     <div class="main-container">
       <div class="chat-container">
         <div class="chat-header">
           <div class="bot-info">
-            <!-- <div class="bot-avatar"><i class="fas fa-robot"></i></div> -->
             <div class="bot-status">
               <h2>ChatBot</h2>
               <div class="status">
@@ -115,6 +136,63 @@
             <!-- Stories will be dynamically added here -->
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Mobile Modals -->
+    <div id="tips-modal" class="tips-modal">
+      <div class="tips-modal-content">
+        <div class="tips-modal-header">
+          <h3 class="tips-modal-title">Suggested Tips for Your Mood</h3>
+          <button id="tips-modal-close" class="tips-modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <ul id="mobile-tips-list" class="tips-list"></ul>
+      </div>
+    </div>
+
+    <div id="remedies-modal" class="remedies-modal">
+      <div class="remedies-modal-content">
+        <div class="remedies-modal-header">
+          <h3 class="remedies-modal-title">Natural Remedies & Calm</h3>
+          <button id="remedies-modal-close" class="remedies-modal-close"><i class="fas fa-times"></i></button>
+        </div>
+        <ul class="remedies-list">
+          <li>
+            <i class="fas fa-wind"></i>
+            <div>
+              <h4>Deep Breathing</h4>
+              <p>Inhale 4, hold 4, exhale 4.</p>
+            </div>
+          </li>
+          <li>
+            <i class="fas fa-brain"></i>
+            <div>
+              <h4>Meditation</h4>
+              <p>5-10 minutes of mindfulness.</p>
+            </div>
+          </li>
+          <li>
+            <i class="fas fa-spa"></i>
+            <div>
+              <h4>Yoga</h4>
+              <p>Child's pose or tree pose.</p>
+            </div>
+          </li>
+          <li>
+            <i class="fas fa-mug-hot"></i>
+            <div>
+              <h4>Chamomile Tea</h4>
+              <p>Soothing and calming.</p>
+            </div>
+          </li>
+          <li>
+            <i class="fas fa-tree"></i>
+            <div>
+              <h4>Nature Walk</h4>
+              <p>Fresh air reduces stress.</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </div>
 
