@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chatbot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.css">
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1/index.js"></script>
+  <script src="https://js.puter.com/v2/"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Floating Stars Background (Grok Style) -->
+  <div class="stars" id="stars"></div>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="logo-container">
+        <div class="logo"><i class="fas fa-robot"></i></div>
+        <h1 class="app-title">Stress Management</h1>
+      </div>
+      <div class="header-actions">
+        <button id="mode-toggle" class="icon-btn" aria-label="Toggle mode"><i class="fas fa-moon"></i></button>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div class="chat-container">
+        <div class="chat-header">
+          <div class="bot-info">
+            <!-- <div class="bot-avatar"><i class="fas fa-robot"></i></div> -->
+            <div class="bot-status">
+              <h2>ChatBot</h2>
+              <div class="status">
+                <span class="status-indicator"></span>
+                <span class="status-text">Online</span>
+              </div>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button id="clear-chat-btn" class="action-btn"><i class="fas fa-trash"></i> Clear Chat</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages"></div>
+
+        <div class="chat-input-container">
+          <div class="input-wrapper">
+            <button id="emoji-btn" class="input-action-btn" aria-label="Emoji"><i class="far fa-smile"></i></button>
+            <div class="emoji-picker-container">
+              <emoji-picker id="emoji-picker" class="hidden"></emoji-picker>
+            </div>
+            <input type="text" id="user-input" class="message-input" placeholder="Share what's on your mind, friend..." autocomplete="off">
+            <button id="mic-btn" class="input-action-btn" aria-label="Voice input"><i class="fas fa-microphone"></i></button>
+            <button id="send-btn" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+          </div>
+
+          <div class="input-options">
+            <button id="voice-toggle" class="option-btn"><i class="fas fa-volume-up"></i> <span>Voice On</span></button>
+            <button id="summary-btn" class="option-btn"><i class="fas fa-chart-pie"></i> <span>Summarize Today</span></button>
+            <button id="stories-btn" class="option-btn"><i class="fas fa-book"></i> <span>Inspirational Stories</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-section">
+          <h3 class="section-title">Suggested Tips for Your Mood</h3>
+          <ul id="tips-list" class="tips-list"></ul>
+        </div>
+        <div class="sidebar-section">
+          <h3 class="section-title">Natural Remedies & Calm</h3>
+          <ul class="remedies-list">
+            <li class="remedy-item"><div class="remedy-icon"><i class="fas fa-wind"></i></div><div><h4>Deep Breathing</h4><p>Inhale 4, hold 4, exhale 4.</p></div></li>
+            <li class="remedy-item"><div class="remedy-icon"><i class="fas fa-brain"></i></div><div><h4>Meditation</h4><p>5-10 minutes of mindfulness.</p></div></li>
+            <li class="remedy-item"><div class="remedy-icon"><i class="fas fa-spa"></i></div><div><h4>Yoga</h4><p>Child's pose or tree pose.</p></div></li>
+            <li class="remedy-item"><div class="remedy-icon"><i class="fas fa-mug-hot"></i></div><div><h4>Chamomile Tea</h4><p>Soothing and calming.</p></div></li>
+            <li class="remedy-item"><div class="remedy-icon"><i class="fas fa-tree"></i></div><div><h4>Nature Walk</h4><p>Fresh air reduces stress.</p></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="floating-actions">
+      <button id="calm-now-btn" class="floating-btn primary"><i class="fas fa-wind"></i> <span>Calm Now</span></button>
+      <button id="game-zone-btn" class="floating-btn secondary"><i class="fas fa-gamepad"></i> <span>Game Zone</span></button>
+    </div>
+
+    <!-- Modals -->
+    <div id="breathing-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header"><h2>Breathing Exercise</h2><button class="close-modal"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+          <div class="breathing-circle"></div>
+          <p>Inhale deeply... Exhale slowly...</p>
+          <p class="countdown" id="countdown">60</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header"><h2 id="game-title">Game Zone</h2><button class="close-modal"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body"><div id="game-area"></div></div>
+      </div>
+    </div>
+
+    <div id="stories-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header"><h2>Inspirational Stories</h2><button class="close-modal"><i class="fas fa-times"></i></button></div>
+        <div class="modal-body">
+          <div class="story-container" id="story-container">
+            <!-- Stories will be dynamically added here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <p>This chatbot is your best friend for emotional support and fun – not a substitute for professional care.</p>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
