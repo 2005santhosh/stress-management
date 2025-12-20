@@ -99,41 +99,41 @@ emojiPicker.addEventListener('emoji-click', e => {
 
 // Inspirational Stories
 const inspirationalStories = [
-  {
-    title: "Kindness",
-    image: "https://images.unsplash.com/photo-1543286986-7423-4d1f-bf9f-7e65-947f-c5e777628ae5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
-    text: "Every small act of kindness matters. You can make a difference in someone's life today.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-  },
+  // {
+  //   title: "Kindness",
+  //   image: "../assets/",
+  //   text: "Every small act of kindness matters. You can make a difference in someone's life today.",
+  //   musicUrl: "https://soundcloud.com/biggmakkmusic/killem-with-kindness-biggmakk?si=5ef2e52ab5a34909bb00db2a485e7da7&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
+  // },
   {
     title: "Positivity",
-    image: "https://images.unsplash.com/photo-1506905925346-5672?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    image: "/assets/bluebells,_oxfordshire.jpg",
     text: "The one you feed is the one that grows. Choose positivity and kindness every day.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+    musicUrl: "/assets/bansuri-flute-melody-377945.mp3"
   },
   {
     title: "Growth",
-    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    image: "/assets/Hopetoun_falls.jpg",
     text: "Growth takes time. Keep nurturing yourself, even when you don't see immediate results.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+    musicUrl: "/assets/breath-of-autumn-instrumental-background-music-for-video-short-2-436533.mp3"
   },
   {
     title: "Beauty",
-    image: "https://images.unsplash.com/photo-1522252234503-e356532cafd5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    image: "/assets/nature-on-the-brink-3b.jpeg",
     text: "Your imperfections can create unexpected beauty. Embrace who you are.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+    musicUrl: "/assets/light-instrumental-melody-4-319030.mp3"
   },
   {
     title: "Strength",
-    image: "https://images.unsplash.com/photo-1571019613454-1cb2f9b2c6b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    image: "/assets/pexels-souvenirpixels-417074.jpg",
     text: "Challenges strengthen us. Without struggle, we might not develop our full potential.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3"
+    musicUrl: "/assets/light-instrumental-melody-5-319031.mp3"
   },
   {
     title: "Progress",
-    image: "https://images.unsplash.com/photo-1559563746-3b99ab0386d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80",
+    image: "/assets/tnc_77836989_Full.jpg",
     text: "The journey is as important as the destination. Every step forward is progress.",
-    musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3"
+    musicUrl: "/assets/guitar-dance-with-violin-392753.mp3"
   }
 ];
 
@@ -154,6 +154,7 @@ function loadStories() {
     storyImage.className = 'story-image';
     storyImage.src = story.image;
     storyImage.alt = story.title;
+    storyImage.loading = 'lazy';
 
     const storyContent = document.createElement('div');
     storyContent.className = 'story-content';
@@ -295,9 +296,32 @@ async function sendMessage(msg) {
 
   const typing = showTyping();
 
+  // Check if user is responding to a game suggestion
+  const lastBotMessage = chatHistory.length > 1 ? 
+    chatHistory[chatHistory.length - 2] : '';
+  
+  const isGameResponse = lastBotMessage.includes('Want to play a quick game') && 
+    (msg.toLowerCase().includes('yes') || msg.toLowerCase().includes('sure') || 
+     msg.toLowerCase().includes('ok') || msg.toLowerCase().includes('game'));
+
+  if (isGameResponse) {
+    removeTyping(typing);
+    startGame(currentEmotion);
+    return;
+  }
+
   if (isCrisis(msg)) {
     removeTyping(typing);
     addMessage("Hey… I'm really here with you right now. You're not alone. Please call 988 (US) or text HOME to 741741 right now – they're waiting to help you 24/7. I care about you so much.", 'bot');
+    return;
+  }
+
+  // Check if user is authenticated with Puter
+  if (!puter.auth.isSignedIn()) {
+    removeTyping(typing);
+    addMessage("To chat with me, you'll need to sign in with a free Puter account. It's quick and secure!", 'bot');
+    // Trigger the Puter login/signup popup
+    puter.auth.showAuthPopup();
     return;
   }
 
@@ -309,12 +333,11 @@ Never diagnose. Be conversational like a close friend who truly cares.`;
 
   try {
     const result = await puter.ai.chat(`${SYSTEM_PROMPT}\n\nUser: ${msg}\nBest Friend Bot:`, {
-      model: "gpt-5.2",  // or "gpt-4o" if you prefer
+      model: "gpt-4o", // gpt-5.2 is not a valid model name, using gpt-4o
       temperature: 0.7,
       max_tokens: 250
     });
 
-    // Correct way to get the text
     const aiResponse = result.message?.content || "I'm here for you 💙";
 
     removeTyping(typing);
@@ -341,7 +364,6 @@ Never diagnose. Be conversational like a close friend who truly cares.`;
     updateTips(emotion);
   }
 }
-
 // Summary
 summaryBtn.addEventListener('click', async () => {
   if (chatHistory.length === 0) {
@@ -349,24 +371,37 @@ summaryBtn.addEventListener('click', async () => {
     return;
   }
 
-  addMessage("Let me think about our conversation...", 'bot');
+  // Check if user is authenticated with Puter
+  if (!puter.auth.isSignedIn()) {
+    addMessage("To summarize our chat, you'll need to sign in with a free Puter account.", 'bot');
+    puter.auth.showAuthPopup();
+    return;
+  }
 
+  addMessage("Let me think about our conversation...", 'bot');
+  
   const SUMMARY_PROMPT = `Summarize the entire conversation in exactly 2 kind, helpful sentences. Conversation:\n${chatHistory.join('\n')}`;
 
   try {
     const summary = await puter.ai.chat(SUMMARY_PROMPT, { model: "gpt-4o" });
     addMessage(summary.trim(), 'bot');
   } catch (err) {
+    console.error("Summary error:", err);
     addMessage("You've been so brave sharing today. I'm really proud of you. 💙", 'bot');
   }
 });
-
 // Voice
 function speak(text) {
   if ('speechSynthesis' in window) {
     speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = 0.9;
+    utter.onend = () => {
+      // Clear input after speaking on mobile
+      if (window.innerWidth <= 767) {
+        userInput.value = '';
+      }
+    };
     speechSynthesis.speak(utter);
   }
 }
@@ -380,15 +415,43 @@ let recognition;
 if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
   recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
   recognition.lang = 'en-US';
-  recognition.onstart = () => micBtn.classList.add('listening');
-  recognition.onend = () => micBtn.classList.remove('listening');
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+  
+  recognition.onstart = () => {
+    micBtn.classList.add('listening');
+    micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+  };
+  
+  recognition.onend = () => {
+    micBtn.classList.remove('listening');
+    micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+  };
+  
   recognition.onresult = e => {
     const text = e.results[0][0].transcript;
     userInput.value = text;
     sendMessage(text);
   };
+  
+  recognition.onerror = () => {
+    micBtn.classList.remove('listening');
+    micBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+    addMessage("Voice input error. Please try again.", 'bot');
+  };
 }
-micBtn.addEventListener('click', () => recognition?.start());
+micBtn.addEventListener('click', () => {
+  if (recognition) {
+    recognition.start();
+    // Auto-stop after 5 seconds if no speech detected
+    setTimeout(() => {
+      if (micBtn.classList.contains('listening')) {
+        recognition.stop();
+      }
+    }, 5000);
+  }
+});
 
 // Breathing Exercise
 calmNowBtn.addEventListener('click', () => {
@@ -965,47 +1028,78 @@ function startBreathingDots() {
   });
 }
 
-// Meme Gallery – Shows ONE meme at a time + refresh changes it
+// Meme Gallery – Shows ONE meme at a time + refresh changes it IN ORDER
 function startMemeGallery() {
   gameTitle.textContent = "Meme Gallery";
 
   const memes = [
     {
-      image: "https://i.imgflip.com/1b6cx.jpg",
-      text: "When you finally understand that meme"
+      image: "/assets/meme1.jpeg", // Using absolute paths
+      text: "meme"
     },
     {
-      image: "https://i.imgflip.com/30b1gx.jpg",
-      text: "Me pretending to understand this complex equation"
+      image: "/assets/meme2.jpeg",
+      text: "meme"
     },
     {
-      image: "https://i.imgflip.com/261h8n.jpg",
-      text: "That moment when you realize it's only Monday"
+      image: "/assets/meme3.jpeg",
+      text: "meme"
     },
     {
-      image: "https://i.imgflip.com/345v97.jpg",
-      text: "When you see your friend after 10 years"
+      image: "/assets/meme5.jpg",
+      text: "meme"
     }
   ];
 
-  function showRandomMeme() {
-    const randomIndex = Math.floor(Math.random() * memes.length);
-    const meme = memes[randomIndex];
+  let currentMemeIndex = 0; // Start with the first meme
+
+  function showNextMeme() {
+    const meme = memes[currentMemeIndex]; // Get the current meme
+    
+    // Add a timestamp to the image URL to prevent browser caching issues
+    const cacheBuster = new Date().getTime();
+    const imageUrl = `${meme.image}?v=${cacheBuster}`;
 
     gameArea.innerHTML = `
       <div class="meme-container" style="max-width: 500px; margin: 2rem auto; text-align: center;">
         <div class="meme-card">
-          <img class="meme-image" src="${meme.image}" alt="Funny Meme" style="width: 100%; max-height: 400px; object-fit: contain; border-radius: 16px;">
-          <div class="meme-text" style="padding: 1rem; font-size: 1.1rem;">${meme.text}</div>
+          <div class="meme-image-container">
+            <img class="meme-image" src="${imageUrl}" alt="Funny Meme" style="width: 100%; max-height: 400px; object-fit: contain; border-radius: 16px;">
+            <div class="meme-loading" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; border-radius: 16px;">
+              <i class="fas fa-spinner fa-spin" style="color: white; font-size: 2rem;"></i>
+            </div>
+          </div>
+          <div class="meme-text" style="padding: 1rem; font-size: 1.1rem;">Meme ${currentMemeIndex + 1} of ${memes.length}</div>
         </div>
-        <button class="game-action-btn" id="refresh-memes">Refresh Meme</button>
+        <button class="game-action-btn" id="refresh-memes">Next Meme</button>
       </div>
     `;
 
-    document.getElementById('refresh-memes').addEventListener('click', () => {
-      showRandomMeme();
+    const memeImage = gameArea.querySelector('.meme-image');
+    const memeLoading = gameArea.querySelector('.meme-loading');
+    
+    memeImage.onload = () => {
+      memeLoading.style.display = 'none';
+    };
+    
+    memeImage.onerror = () => {
+      console.error(`Failed to load image. Check this URL in your browser: ${imageUrl}`); 
+      memeLoading.innerHTML = `<i class="fas fa-exclamation-triangle" style="color: #ff6b6b;"></i><p style="color: white; margin-top: 10px;">Couldn't load this meme.</p><p style="color: white; font-size: 0.8em; word-break: break-all;">URL: ${imageUrl}</p>`;
+      memeLoading.style.display = 'flex';
+    };
+
+    const refreshBtn = document.getElementById('refresh-memes');
+    refreshBtn.onclick = () => {
+      // Increment the index for the next meme
+      currentMemeIndex++;
+      // If we've reached the end, loop back to the beginning
+      if (currentMemeIndex >= memes.length) {
+        currentMemeIndex = 0;
+      }
+      showNextMeme(); // Show the next meme in the sequence
+      
       const refreshResponses = [
-        "New meme incoming! Hope this one cracks you up 😂",
+        "Next meme incoming! Hope this one cracks you up 😂",
         "Fresh meme alert! Your daily dose of laughter 😄",
         "Here's another one just for you! Keep smiling bestie 💙"
       ];
@@ -1013,7 +1107,7 @@ function startMemeGallery() {
       addMessage(randomResponse, 'bot');
       updateTips('hope');
       triggerConfetti();
-    });
+    };
   }
 
   const introResponses = [
@@ -1024,9 +1118,8 @@ function startMemeGallery() {
   const randomIntro = introResponses[Math.floor(Math.random() * introResponses.length)];
   addMessage(randomIntro, 'bot');
 
-  showRandomMeme();
+  showNextMeme(); // Show the first meme to start
 }
-
 // Jokes List
 function startJokesList() {
   gameTitle.textContent = "Funny Jokes";

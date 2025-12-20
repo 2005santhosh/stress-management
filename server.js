@@ -8,6 +8,8 @@ const port = process.env.PORT || 3000;
 app.use(express.json());
 // Serve static files from the 'public' folder (if you have one; otherwise adjust)
 app.use(express.static(path.join(__dirname, 'public')));
+// Add this line after your existing static middleware
+app.use('/assets', express.static(path.join(__dirname, 'assets')));
 
 // Health check endpoint for monitoring
 app.get('/health', (req, res) => {
