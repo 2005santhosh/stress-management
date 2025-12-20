@@ -397,13 +397,13 @@ async function sendMessage(msg) {
   }
 
   // Check if user is authenticated with Puter
-  if (!puter.auth.isSignedIn()) {
-    removeTyping(typing);
-    addMessage("To chat with me, you'll need to sign in with a free Puter account. It's quick and secure!", 'bot');
-    // Trigger the Puter login/signup popup
-    puter.auth.showAuthPopup();
-    return;
-  }
+  // if (!puter.auth.isSignedIn()) {
+  //   removeTyping(typing);
+  //   addMessage("To chat with me, you'll need to sign in with a free Puter account. It's quick and secure!", 'bot');
+  //   // Trigger the Puter login/signup popup
+  //   puter.auth.showAuthPopup();
+  //   return;
+  // }
 
   const SYSTEM_PROMPT = `You are "Best Friend Bot" – a calm, warm, empathetic best friend. 
 Your name is Best Friend Bot. 
