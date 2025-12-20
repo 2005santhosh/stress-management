@@ -1,6 +1,7 @@
 // script.js – FULL COMPLETE UPDATED VERSION (December 18, 2025)
 // Puter.js AI with robust fallback, all games included
 // Meme Gallery now shows ONE meme at a time + refresh changes it
+// Enhanced voice input with visual feedback and mobile support
 
 const chatMessages = document.getElementById('chat-messages');
 const userInput = document.getElementById('user-input');
@@ -43,6 +44,8 @@ let voiceOutput = true;
 let chatHistory = JSON.parse(sessionStorage.getItem('chatHistory') || '[]');
 let currentEmotion = 'neutral';
 let isDarkMode = true;
+let recognition = null;
+let isListening = false;
 
 // Theme handling
 const currentTheme = localStorage.getItem('theme') || 'dark';
@@ -99,12 +102,6 @@ emojiPicker.addEventListener('emoji-click', e => {
 
 // Inspirational Stories
 const inspirationalStories = [
-  // {
-  //   title: "Kindness",
-  //   image: "../assets/",
-  //   text: "Every small act of kindness matters. You can make a difference in someone's life today.",
-  //   musicUrl: "https://soundcloud.com/biggmakkmusic/killem-with-kindness-biggmakk?si=5ef2e52ab5a34909bb00db2a485e7da7&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
-  // },
   {
     title: "Positivity",
     image: "/assets/bluebells,_oxfordshire.jpg",
@@ -276,6 +273,16 @@ function removeTyping(el) {
   if (el?.parentElement) el.remove();
 }
 
+// Show listening status with animation
+function showListeningStatus() {
+  const div = document.createElement('div');
+  div.className = 'message bot listening-status';
+  div.innerHTML = 'Listening <span class="listening-indicator"><span class="listening-dot"></span><span class="listening-dot"></span><span class="listening-dot"></span></span>';
+  chatMessages.appendChild(div);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  return div;
+}
+
 // Fallback responses (when Puter.js fails)
 const fallbackResponses = {
   stress: "I hear you're feeling stressed. That sounds really tough. Remember to take breaks and be kind to yourself – you're doing your best! 🌱",
@@ -285,6 +292,79 @@ const fallbackResponses = {
   hope: "I love this positive energy! Your optimism is inspiring! Keep shining bright – you're making the world a better place! ✨",
   neutral: "I hear you. Your feelings are valid, and I'm here to support you however I can! 💙"
 };
+
+// Initialize Speech Recognition
+function initSpeechRecognition() {
+  if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+    recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.lang = 'en-US';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('listening');
+      micBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+      
+      // Add visual feedback
+      const ripple = document.createElement('div');
+      ripple.className = 'mic-ripple';
+      micBtn.appendChild(ripple);
+      
+      // Show listening indicator with animation
+      showListeningStatus();
+    };
+    
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      
+      // Remove visual feedback
+      const ripple = micBtn.querySelector('.mic-ripple');
+      if (ripple) ripple.remove();
+      
+      // Remove listening message if it exists
+      const listeningMsg = document.querySelector('.listening-status');
+      if (listeningMsg) listeningMsg.remove();
+    };
+    
+    recognition.onresult = e => {
+      const text = e.results[0][0].transcript;
+      userInput.value = text;
+      sendMessage(text);
+    };
+    
+    recognition.onerror = e => {
+      console.error('Speech recognition error:', e.error);
+      micBtn.classList.remove('listening');
+      micBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+      
+      // Remove visual feedback
+      const ripple = micBtn.querySelector('.mic-ripple');
+      if (ripple) ripple.remove();
+      
+      // Show appropriate error message
+      let errorMsg = "Voice input error. Please try again.";
+      if (e.error === 'no-speech') {
+        errorMsg = "No speech detected. Please try again.";
+      } else if (e.error === 'not-allowed') {
+        errorMsg = "Microphone access denied. Please allow microphone permissions.";
+      } else if (e.error === 'network') {
+        errorMsg = "Network error. Please check your connection and try again.";
+      }
+      
+      addMessage(errorMsg, 'bot');
+      
+      // Remove listening message if it exists
+      const listeningMsg = document.querySelector('.listening-status');
+      if (listeningMsg) listeningMsg.remove();
+    };
+  } else {
+    console.warn('Speech recognition not supported');
+  }
+}
 
 // Send Message – Puter.js AI + fallback
 async function sendMessage(msg) {
@@ -333,7 +413,7 @@ Never diagnose. Be conversational like a close friend who truly cares.`;
 
   try {
     const result = await puter.ai.chat(`${SYSTEM_PROMPT}\n\nUser: ${msg}\nBest Friend Bot:`, {
-      model: "gpt-4o", // gpt-5.2 is not a valid model name, using gpt-4o
+      model: "gpt-4o",
       temperature: 0.7,
       max_tokens: 250
     });
@@ -364,6 +444,7 @@ Never diagnose. Be conversational like a close friend who truly cares.`;
     updateTips(emotion);
   }
 }
+
 // Summary
 summaryBtn.addEventListener('click', async () => {
   if (chatHistory.length === 0) {
@@ -390,6 +471,7 @@ summaryBtn.addEventListener('click', async () => {
     addMessage("You've been so brave sharing today. I'm really proud of you. 💙", 'bot');
   }
 });
+
 // Voice
 function speak(text) {
   if ('speechSynthesis' in window) {
@@ -410,46 +492,32 @@ voiceToggle.addEventListener('click', () => {
   voiceToggle.innerHTML = `<i class="fas fa-volume-${voiceOutput ? 'up' : 'mute'}"></i> <span>Voice ${voiceOutput ? 'On' : 'Off'}</span>`;
 });
 
-// Voice Input
-let recognition;
-if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
-  recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-  recognition.lang = 'en-US';
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-  
-  recognition.onstart = () => {
-    micBtn.classList.add('listening');
-    micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
-  };
-  
-  recognition.onend = () => {
-    micBtn.classList.remove('listening');
-    micBtn.innerHTML = '<i class="fas fa-microphone"></i>';
-  };
-  
-  recognition.onresult = e => {
-    const text = e.results[0][0].transcript;
-    userInput.value = text;
-    sendMessage(text);
-  };
-  
-  recognition.onerror = () => {
-    micBtn.classList.remove('listening');
-    micBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
-    addMessage("Voice input error. Please try again.", 'bot');
-  };
-}
+// Voice Input - Enhanced with better visual feedback and mobile support
 micBtn.addEventListener('click', () => {
-  if (recognition) {
-    recognition.start();
-    // Auto-stop after 5 seconds if no speech detected
-    setTimeout(() => {
-      if (micBtn.classList.contains('listening')) {
-        recognition.stop();
-      }
-    }, 5000);
+  if (!recognition) {
+    initSpeechRecognition();
+    if (!recognition) {
+      addMessage("Speech recognition is not supported in your browser.", 'bot');
+      return;
+    }
+  }
+  
+  if (isListening) {
+    recognition.stop();
+  } else {
+    try {
+      recognition.start();
+      // Auto-stop after 10 seconds if no speech detected
+      setTimeout(() => {
+        if (isListening) {
+          recognition.stop();
+          addMessage("Voice input timed out. Please try again.", 'bot');
+        }
+      }, 10000);
+    } catch (error) {
+      console.error('Failed to start recognition:', error);
+      addMessage("Failed to start voice input. Please try again.", 'bot');
+    }
   }
 });
 
@@ -463,7 +531,7 @@ calmNowBtn.addEventListener('click', () => {
   if (isDarkMode) {
     breathingCircle.style.background = 'radial-gradient(circle, #ffffff 0%, transparent 70%)';
   } else {
-    breathingCircle.style.background = 'radial-gradient(circle, #e50914 0%, transparent 70%)';
+    breathingCircle.style.background = 'radial-gradient(circle, #6a11cb 0%, transparent 70%)';
   }
 
   const timer = setInterval(() => {
@@ -1034,7 +1102,7 @@ function startMemeGallery() {
 
   const memes = [
     {
-      image: "/assets/meme1.jpeg", // Using absolute paths
+      image: "/assets/meme1.jpeg",
       text: "meme"
     },
     {
@@ -1051,12 +1119,11 @@ function startMemeGallery() {
     }
   ];
 
-  let currentMemeIndex = 0; // Start with the first meme
+  let currentMemeIndex = 0;
 
   function showNextMeme() {
-    const meme = memes[currentMemeIndex]; // Get the current meme
+    const meme = memes[currentMemeIndex];
     
-    // Add a timestamp to the image URL to prevent browser caching issues
     const cacheBuster = new Date().getTime();
     const imageUrl = `${meme.image}?v=${cacheBuster}`;
 
@@ -1090,13 +1157,11 @@ function startMemeGallery() {
 
     const refreshBtn = document.getElementById('refresh-memes');
     refreshBtn.onclick = () => {
-      // Increment the index for the next meme
       currentMemeIndex++;
-      // If we've reached the end, loop back to the beginning
       if (currentMemeIndex >= memes.length) {
         currentMemeIndex = 0;
       }
-      showNextMeme(); // Show the next meme in the sequence
+      showNextMeme();
       
       const refreshResponses = [
         "Next meme incoming! Hope this one cracks you up 😂",
@@ -1118,60 +1183,7 @@ function startMemeGallery() {
   const randomIntro = introResponses[Math.floor(Math.random() * introResponses.length)];
   addMessage(randomIntro, 'bot');
 
-  showNextMeme(); // Show the first meme to start
-}
-// Jokes List
-function startJokesList() {
-  gameTitle.textContent = "Funny Jokes";
-  gameArea.innerHTML = `
-    <div class="jokes-list">
-      <div class="joke-item">
-        <h4>Why don't scientists trust atoms?</h4>
-        <p>Because they make up everything!</p>
-      </div>
-      <div class="joke-item">
-        <h4>Why did the scarecrow win an award?</h4>
-        <p>He was outstanding in his field!</p>
-      </div>
-      <div class="joke-item">
-        <h4>What do you call a bear with no teeth?</h4>
-        <p>A gummy bear!</p>
-      </div>
-      <div class="joke-item">
-        <h4>Why can't a bicycle stand up by itself?</h4>
-        <p>It's two tired!</p>
-      </div>
-      <div class="joke-item">
-        <h4>What do you call a fake noodle?</h4>
-        <p>An impasta!</p>
-      </div>
-    </div>
-  `;
-
-  const jokeItems = document.querySelectorAll('.joke-item');
-
-  const jokeListResponses = [
-    "Joke time! I've got some real knee-slappers for you! 😄",
-    "Ready to laugh? These jokes are guaranteed to tickle your funny bone! 😂",
-    "Warning: These jokes may cause uncontrollable smiling! Proceed with caution! 😊"
-  ];
-  const randomResponse = jokeListResponses[Math.floor(Math.random() * jokeListResponses.length)];
-  addMessage(randomResponse, 'bot');
-
-  jokeItems.forEach(item => {
-    item.addEventListener('click', () => {
-      jokeItems.forEach(j => j.classList.remove('active'));
-      item.classList.add('active');
-
-      const jokeResponses = [
-        "That one gets me every time! Classic humor! 😄",
-        "Good choice! That joke is a real gem! 💎",
-        "Ah, an excellent selection! Your taste in jokes is impeccable! 🎭"
-      ];
-      const randomResponse = jokeResponses[Math.floor(Math.random() * jokeResponses.length)];
-      addMessage(randomResponse, 'bot');
-    });
-  });
+  showNextMeme();
 }
 
 // Game suggestion
@@ -1247,7 +1259,7 @@ sendBtn.addEventListener('click', () => {
 
 userInput.addEventListener('keypress', e => {
   if (e.key === 'Enter') {
-    e.preventDefault(); // Prevent form submission on mobile
+    e.preventDefault();
     sendBtn.click();
   }
 });
@@ -1300,8 +1312,11 @@ window.addEventListener('click', (e) => {
   }
 });
 
-// Welcome
+// Welcome and initialize speech recognition
 document.addEventListener('DOMContentLoaded', () => {
   addMessage("Hey bestie! I'm so happy you're here 💕 What's on your mind today?", 'bot');
   updateTips('neutral');
+  
+  // Initialize speech recognition on page load
+  initSpeechRecognition();
 });
