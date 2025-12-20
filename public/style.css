@@ -407,6 +407,7 @@ body {
   border-top: 1px solid var(--border);
   flex-shrink: 0;
   position: relative;
+  z-index: 10;
 }
 
 :root.light-theme .chat-input-container {
@@ -465,6 +466,8 @@ body {
   width: 40px;
   height: 40px;
   flex-shrink: 0;
+  position: relative;
+  z-index: 1000;
 }
 
 .input-action-btn:hover {
@@ -528,6 +531,7 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
+  transform: translate(-50%, -50%);
   width: 100px;
   height: 100px;
   margin-top: -50px;
@@ -537,6 +541,7 @@ body {
   transform: scale(0);
   animation: ripple-effect 1.5s infinite;
   z-index: -1;
+  pointer-events: none;
 }
 
 @keyframes ripple-effect {
@@ -553,16 +558,151 @@ body {
 /* Enhanced mobile mic button */
 @media (max-width: 767px) {
   .mic-btn.listening {
-    background: rgba(229, 9, 20, 0.3);
-    box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+    background: rgba(229, 9, 20, 0.4) !important;
+    box-shadow: 0 0 25px rgba(229, 9, 20, 0.7) !important;
+    transform: scale(1.1) !important;
+    z-index: 1000;
+    position: relative;
   }
   
   .mic-ripple {
-    width: 150px;
-    height: 150px;
-    margin-top: -75px;
-    margin-left: -75px;
+    width: 150px !important;
+    height: 150px !important;
+    margin-top: -75px !important;
+    margin-left: -75px !important;
+    background: rgba(229, 9, 20, 0.4) !important;
+    animation: ripple-effect-mobile 1.5s infinite !important;
   }
+  
+  @keyframes ripple-effect-mobile {
+    0% {
+      transform: scale(0);
+      opacity: 1;
+      box-shadow: 0 0 20px rgba(229, 9, 20, 0.8);
+    }
+    50% {
+      transform: scale(2);
+      opacity: 0.6;
+      box-shadow: 0 0 40px rgba(229, 9, 20, 0.6);
+    }
+    100% {
+      transform: scale(3);
+      opacity: 0;
+      box-shadow: 0 0 60px rgba(229, 9, 20, 0.4);
+    }
+  }
+  
+  /* Mobile recording container effect */
+  .mobile-recording {
+    background: rgba(229, 9, 20, 0.1) !important;
+    border: 2px solid rgba(229, 9, 20, 0.3) !important;
+    animation: mobile-recording-pulse 2s infinite !important;
+  }
+  
+  @keyframes mobile-recording-pulse {
+    0%, 100% {
+      border-color: rgba(229, 9, 20, 0.3);
+      background: rgba(229, 9, 20, 0.1);
+    }
+    50% {
+      border-color: rgba(229, 9, 20, 0.6);
+      background: rgba(229, 9, 20, 0.15);
+    }
+  }
+  
+  /* Mobile recording indicator */
+  .mobile-recording-indicator {
+    position: absolute;
+    top: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--accent);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 1001;
+    box-shadow: 0 4px 12px rgba(229, 9, 20, 0.4);
+    white-space: nowrap;
+  }
+  
+  .mobile-recording-dots {
+    display: flex;
+    gap: 3px;
+  }
+  
+  .mobile-recording-dots span {
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    animation: mobile-recording-dot 1.4s infinite ease-in-out both;
+  }
+  
+  .mobile-recording-dots span:nth-child(1) {
+    animation-delay: -0.32s;
+  }
+  
+  .mobile-recording-dots span:nth-child(2) {
+    animation-delay: -0.16s;
+  }
+  
+  @keyframes mobile-recording-dot {
+    0%, 80%, 100% {
+      transform: scale(0.5);
+      opacity: 0.5;
+    }
+    40% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+  }
+  
+  /* Ensure mic button is visible on mobile */
+  .input-action-btn {
+    position: relative !important;
+    z-index: 1000 !important;
+  }
+  
+  /* Enhanced mic button hover for touch devices */
+  .mic-btn:active {
+    transform: scale(0.95) !important;
+  }
+  
+  .mic-btn.listening:active {
+    transform: scale(1.05) !important;
+  }
+}
+
+/* Additional mobile-specific fixes */
+@media (max-width: 767px) and (hover: none) {
+  .mic-btn {
+    -webkit-tap-highlight-color: rgba(229, 9, 20, 0.3);
+    cursor: pointer;
+  }
+  
+  .mic-btn.listening {
+    -webkit-tap-highlight-color: rgba(229, 9, 20, 0.6);
+  }
+}
+
+/* Light theme mobile adjustments */
+:root.light-theme .mobile-recording-indicator {
+  background: var(--accent);
+  box-shadow: 0 4px 12px rgba(106, 17, 203, 0.4);
+}
+
+:root.light-theme .mobile-recording {
+  background: rgba(106, 17, 203, 0.1) !important;
+  border-color: rgba(106, 17, 203, 0.3) !important;
+}
+
+:root.light-theme .mobile-recording-dots span {
+  background: white;
 }
 
 .input-options {

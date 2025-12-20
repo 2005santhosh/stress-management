@@ -312,8 +312,31 @@ function initSpeechRecognition() {
       ripple.className = 'mic-ripple';
       micBtn.appendChild(ripple);
       
+      // Force reflow to ensure animations work on mobile
+      ripple.offsetHeight;
+      
       // Show listening indicator with animation
       showListeningStatus();
+      
+      // Add mobile-specific visual feedback
+      if (window.innerWidth <= 767) {
+        // Add a pulse effect to entire input area on mobile
+        const inputContainer = document.querySelector('.chat-input-container');
+        if (inputContainer) {
+          inputContainer.classList.add('mobile-recording');
+        }
+        
+        // Show a mobile-specific recording indicator
+        const mobileIndicator = document.createElement('div');
+        mobileIndicator.className = 'mobile-recording-indicator';
+        mobileIndicator.innerHTML = `
+          <div class="mobile-recording-text">Recording...</div>
+          <div class="mobile-recording-dots">
+            <span></span><span></span><span></span>
+          </div>
+        `;
+        document.querySelector('.chat-input-container').appendChild(mobileIndicator);
+      }
     };
     
     recognition.onend = () => {
@@ -324,6 +347,17 @@ function initSpeechRecognition() {
       // Remove visual feedback
       const ripple = micBtn.querySelector('.mic-ripple');
       if (ripple) ripple.remove();
+      
+      // Remove mobile-specific visual feedback
+      if (window.innerWidth <= 767) {
+        const inputContainer = document.querySelector('.chat-input-container');
+        if (inputContainer) {
+          inputContainer.classList.remove('mobile-recording');
+        }
+        
+        const mobileIndicator = document.querySelector('.mobile-recording-indicator');
+        if (mobileIndicator) mobileIndicator.remove();
+      }
       
       // Remove listening message if it exists
       const listeningMsg = document.querySelector('.listening-status');
@@ -344,6 +378,17 @@ function initSpeechRecognition() {
       // Remove visual feedback
       const ripple = micBtn.querySelector('.mic-ripple');
       if (ripple) ripple.remove();
+      
+      // Remove mobile-specific visual feedback
+      if (window.innerWidth <= 767) {
+        const inputContainer = document.querySelector('.chat-input-container');
+        if (inputContainer) {
+          inputContainer.classList.remove('mobile-recording');
+        }
+        
+        const mobileIndicator = document.querySelector('.mobile-recording-indicator');
+        if (mobileIndicator) mobileIndicator.remove();
+      }
       
       // Show appropriate error message
       let errorMsg = "Voice input error. Please try again.";
@@ -494,6 +539,9 @@ voiceToggle.addEventListener('click', () => {
 
 // Voice Input - Enhanced with better visual feedback and mobile support
 micBtn.addEventListener('click', () => {
+  // Prevent double clicks
+  if (micBtn.disabled) return;
+  
   if (!recognition) {
     initSpeechRecognition();
     if (!recognition) {
@@ -505,21 +553,45 @@ micBtn.addEventListener('click', () => {
   if (isListening) {
     recognition.stop();
   } else {
+    // Disable button temporarily to prevent double clicks
+    micBtn.disabled = true;
+    setTimeout(() => {
+      micBtn.disabled = false;
+    }, 1000);
+    
     try {
-      recognition.start();
-      // Auto-stop after 10 seconds if no speech detected
-      setTimeout(() => {
-        if (isListening) {
-          recognition.stop();
-          addMessage("Voice input timed out. Please try again.", 'bot');
-        }
-      }, 10000);
+      // Request microphone permissions explicitly for mobile
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(() => {
+          recognition.start();
+          // Auto-stop after 10 seconds if no speech detected
+          setTimeout(() => {
+            if (isListening) {
+              recognition.stop();
+              addMessage("Voice input timed out. Please try again.", 'bot');
+            }
+          }, 10000);
+        })
+        .catch((error) => {
+          console.error('Microphone permission denied:', error);
+          addMessage("Microphone access denied. Please allow microphone permissions in your browser settings.", 'bot');
+          micBtn.disabled = false;
+        });
     } catch (error) {
       console.error('Failed to start recognition:', error);
       addMessage("Failed to start voice input. Please try again.", 'bot');
+      micBtn.disabled = false;
     }
   }
 });
+
+// Add mobile-specific touch events
+if ('ontouchstart' in window) {
+  micBtn.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    micBtn.click();
+  });
+}
 
 // Breathing Exercise
 calmNowBtn.addEventListener('click', () => {
@@ -782,7 +854,7 @@ function startTicTacToe() {
   }
 
   restartBtn.addEventListener('click', () => {
-    boardState = ['', '', '', '', '', '', '', '', ''];
+    boardState = ['', '', '', '', '', '', '', '', '', ''];
     currentPlayer = 'X';
     gameActive = true;
     statusText.textContent = 'Your turn (X)';
