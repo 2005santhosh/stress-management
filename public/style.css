@@ -121,6 +121,12 @@ body {
   box-shadow: 0 4px 16px rgba(229, 9, 20, 0.4);
 }
 
+/* Bot icon color fix for navbar */
+.logo i,
+.bot-avatar i {
+  color: white !important;
+}
+
 .app-title {
   font-size: 1.3rem;
   font-weight: 700;
@@ -1295,9 +1301,22 @@ emoji-picker.hidden {
     display: none;
   }
   
-  /* Hide emoji and mic buttons on mobile */
-  .emoji-btn, .mic-btn {
+  /* --- Mobile Input Area Fixes --- */
+  /* Hide the emoji button on mobile */
+  #emoji-btn {
     display: none;
+  }
+
+  /* Show the mic button and move it to the front */
+  #mic-btn {
+    display: flex; /* Make it visible */
+    order: -1;      /* Move it to the start of the flex container */
+    margin-right: 0; /* Remove the negative margin to fix overlap */
+  }
+
+  /* Ensure the input field stays in the middle */
+  .message-input {
+    order: 1;
   }
   
   .input-options {
