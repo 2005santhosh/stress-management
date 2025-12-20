@@ -390,11 +390,11 @@ async function sendMessage(msg) {
     return;
   }
 
-  if (isCrisis(msg)) {
-    removeTyping(typing);
-    addMessage("Hey… I'm really here with you right now. You're not alone. Please call 988 (US) or text HOME to 741741 right now – they're waiting to help you 24/7. I care about you so much.", 'bot');
-    return;
-  }
+if (isCrisis(msg)) {
+  removeTyping(typing);
+  addMessage("Hey… I'm really here with you right now. You're not alone. Please reach out for help immediately. Call 9152987821 (iCall) or 080-26500135 (NIMHANS) for mental health support. In emergencies, dial 100 for police or 108 for ambulance. I care about you so much.", 'bot');
+  return;
+}
 
   // Check if user is authenticated with Puter
   // if (!puter.auth.isSignedIn()) {
